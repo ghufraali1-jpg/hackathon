@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Register — AI Fitness Coach" />
+  <meta name="theme-color" content="#6C63FF" />
+  <title>Register | AI Fitness Coach</title>
+
+  <!-- Bootstrap 5 CSS -->
+  <link
+    rel="stylesheet"
+    href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+    integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH"
+    crossorigin="anonymous"
+  />
+
+  <!-- App Custom Stylesheet -->
+  <link rel="stylesheet" href="style.css" />
+
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+
+<body>
+
+  <!-- Animated Glow Background -->
+  <div class="app-bg-glow" aria-hidden="true"></div>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toastContainer" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- AUTH PAGE WRAPPER -->
+  <section id="auth-page" style="display:flex;">
+
+    <div class="auth-wrapper">
+
+      <!-- LEFT: Brand Panel -->
+      <div class="auth-brand-panel">
+        <div class="auth-logo">
+          <div class="auth-logo-icon" aria-hidden="true"><i data-lucide="dumbbell"></i></div>
+          <span class="auth-logo-text gradient-text">AI Fitness Coach</span>
+        </div>
+
+        <h1 class="auth-headline">
+          Train smarter.<br />
+          <span class="gradient-text">Live stronger.</span>
+        </h1>
+        <p class="auth-subtext">
+          Your AI-powered personal coach — tailored workouts,
+          smart nutrition, habits, and real-time AI guidance.
+        </p>
+
+        <ul class="auth-features" aria-label="App features">
+          <li class="auth-feature-item">
+            <div class="auth-feature-icon" aria-hidden="true"><i data-lucide="bar-chart-2"></i></div>
+            BMI & calorie calculator with personalized goals
+          </li>
+          <li class="auth-feature-item">
+            <div class="auth-feature-icon" aria-hidden="true"><i data-lucide="dumbbell"></i></div>
+            Custom workout plans with exercise completion tracking
+          </li>
+          <li class="auth-feature-item">
+            <div class="auth-feature-icon" aria-hidden="true"><i data-lucide="utensils"></i></div>
+            Customized diet plans based on your targets
+          </li>
+          <li class="auth-feature-item">
+            <div class="auth-feature-icon" aria-hidden="true"><i data-lucide="flame"></i></div>
+            Daily streak tracker & habit builder
+          </li>
+          <li class="auth-feature-item">
+            <div class="auth-feature-icon" aria-hidden="true"><i data-lucide="bot"></i></div>
+            AI Coach chatbot available 24/7
+          </li>
+        </ul>
+      </div>
+
+      <!-- RIGHT: Form Panel -->
+      <div class="auth-form-panel">
+
+        <div class="auth-tab-btns" role="tablist">
+          <a href="login.html" class="auth-tab-btn text-center" style="text-decoration:none;">Sign In</a>
+          <button class="auth-tab-btn active">Register</button>
+        </div>
+
+        <!-- Alert Box -->
+        <div class="alert-custom" id="authAlert" role="alert"></div>
+
+        <!-- REGISTER FORM -->
+        <form id="registerForm" onsubmit="handleRegisterSubmit(event)">
+          <h2 class="mb-1" style="font-size:20px;">Create your account 🚀</h2>
+          <p class="text-muted-custom mb-3" style="font-size:13px;">Start your transformation today — it's free.</p>
+
+          <div class="mb-2">
+            <label class="form-label" for="regName">Full Name</label>
+            <input
+              type="text"
+              class="form-control"
+              id="regName"
+              placeholder="Alex Johnson"
+              required
+            />
+          </div>
+
+          <div class="mb-2">
+            <label class="form-label" for="regEmail">Email Address</label>
+            <input
+              type="email"
+              class="form-control"
+              id="regEmail"
+              placeholder="you@example.com"
+              required
+            />
+          </div>
+
+          <div class="mb-2">
+            <label class="form-label" for="regPassword">Password</label>
+            <input
+              type="password"
+              class="form-control"
+              id="regPassword"
+              placeholder="At least 6 characters"
+              required
+              minlength="6"
+            />
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label" for="regConfirm">Confirm Password</label>
+            <input
+              type="password"
+              class="form-control"
+              id="regConfirm"
+              placeholder="Repeat your password"
+              required
+            />
+          </div>
+
+          <button type="submit" class="btn-primary-brand mb-2" id="registerBtn">
+            Create Account →
+          </button>
+
+          <button type="button" class="btn-demo-brand mb-3" onclick="handleDemoUserLogin()">
+            <i data-lucide="zap" style="width:14px;height:14px;"></i> Instant Demo Login
+          </button>
+
+          <p class="text-center text-muted-custom" style="font-size:13px;">
+            Already have an account?
+            <a href="login.html" style="font-size:13px;color:var(--primary-light);font-weight:600;">Login here</a>
+          </p>
+        </form>
+
+      </div>
+
+    </div>
+
+  <!-- Core App Script -->
+  <script src="script.js"></script>
+
+  <script>
+    function saveToStorage(key, val) { localStorage.setItem(key, JSON.stringify(val)); }
+    function loadFromStorage(key, def) {
+      const v = localStorage.getItem(key);
+      return v !== null ? JSON.parse(v) : def;
+    }
+
+    function handleRegisterSubmit(e) {
+      e.preventDefault();
+      const name = document.getElementById('regName').value.trim();
+      const email = document.getElementById('regEmail').value.trim().toLowerCase();
+      const password = document.getElementById('regPassword').value;
+      const confirm = document.getElementById('regConfirm').value;
+
+      if (!name || !email || !password || !confirm) {
+        showAlert('Please fill in all fields.', 'error');
+        return;
+      }
+      if (password !== confirm) {
+        showAlert('Passwords do not match.', 'error');
+        return;
+      }
+
+      const users = loadFromStorage('usersList', []);
+      if (users.some(u => u.email === email)) {
+        showAlert('An account with this email already exists.', 'error');
+        return;
+      }
+
+      const newUser = {
+        id: 'u_' + Date.now(),
+        name,
+        email,
+        password,
+        role: 'user',
+        joinDate: new Date().toISOString().slice(0, 10),
+        status: 'Active'
+      };
+
+      users.push(newUser);
+      saveToStorage('usersList', users);
+
+      showAlert('Account created successfully! Redirecting to login...', 'success');
+      setTimeout(() => window.location.href = 'login.html', 900);
+    }
+
+    function handleDemoUserLogin() {
+      saveToStorage('currentUser', { name: 'Alex Morgan', email: 'alex@fitcoach.ai', role: 'user' });
+      window.location.href = 'index.html';
+    }
+
+    function showAlert(msg, type) {
+      const alert = document.getElementById('authAlert');
+      alert.textContent = msg;
+      alert.className = `alert-custom ${type} show`;
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      if (window.lucide) window.lucide.createIcons();
+    });
+  </script>
+</body>
+</html>

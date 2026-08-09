@@ -1,0 +1,959 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <!-- ─────────────────────────────────────
+       META & SEO
+  ───────────────────────────────────────── -->
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="AI Fitness Coach — Your smart personal trainer for workouts, nutrition, habits, and progress tracking." />
+  <meta name="theme-color" content="#6C63FF" />
+  <title>AI Fitness Coach | Smart Personal Dashboard</title>
+
+  <!-- Bootstrap 5 CSS (CDN) -->
+  <link
+    rel="stylesheet"
+    href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+    integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH"
+    crossorigin="anonymous"
+  />
+
+  <!-- Custom Stylesheet -->
+  <link rel="stylesheet" href="style.css" />
+
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+
+<body>
+
+  <!-- ANIMATED BACKGROUND GLOW -->
+  <div class="app-bg-glow" aria-hidden="true"></div>
+
+  <!-- TOAST CONTAINER -->
+  <div class="toast-container" id="toastContainer" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- MAIN USER DASHBOARD APP SHELL -->
+  <div id="app-shell" aria-label="Application">
+
+    <!-- ── SIDEBAR OVERLAY (mobile only) ── -->
+    <div class="sidebar-overlay" id="sidebarOverlay" onclick="closeMobileSidebar()" aria-hidden="true"></div>
+
+    <!-- ── SIDEBAR ── -->
+    <nav class="sidebar" id="sidebar" aria-label="Main navigation">
+
+      <!-- Logo -->
+      <div class="sidebar-logo">
+        <div class="sidebar-logo-icon" aria-hidden="true"><i data-lucide="dumbbell"></i></div>
+        <div>
+          <div class="sidebar-logo-text gradient-text">AI Fitness</div>
+          <div class="sidebar-logo-sub">COACH</div>
+        </div>
+      </div>
+
+      <!-- Navigation Links -->
+      <div class="sidebar-nav">
+
+        <div class="nav-section-label">MAIN</div>
+
+        <button class="nav-link-item active" onclick="showSection('dashboard')" id="nav-dashboard" aria-current="page">
+          <span class="nav-icon"><i data-lucide="layout-dashboard"></i></span>
+          <span>Dashboard</span>
+        </button>
+
+        <button class="nav-link-item" onclick="showSection('profile')" id="nav-profile">
+          <span class="nav-icon"><i data-lucide="user"></i></span>
+          <span>Profile &amp; Goals</span>
+        </button>
+
+        <button class="nav-link-item" onclick="showSection('bmi')" id="nav-bmi">
+          <span class="nav-icon"><i data-lucide="calculator"></i></span>
+          <span>BMI &amp; Calories</span>
+        </button>
+
+        <div class="nav-section-label">PLANS</div>
+
+        <button class="nav-link-item" onclick="showSection('workout')" id="nav-workout">
+          <span class="nav-icon"><i data-lucide="dumbbell"></i></span>
+          <span>Workout Plan</span>
+        </button>
+
+        <button class="nav-link-item" onclick="showSection('diet')" id="nav-diet">
+          <span class="nav-icon"><i data-lucide="utensils"></i></span>
+          <span>Diet Plan</span>
+        </button>
+
+        <div class="nav-section-label">DAILY</div>
+
+        <button class="nav-link-item" onclick="showSection('tracker')" id="nav-tracker">
+          <span class="nav-icon"><i data-lucide="calendar"></i></span>
+          <span>Daily Tracker</span>
+        </button>
+
+        <button class="nav-link-item" onclick="showSection('progress')" id="nav-progress">
+          <span class="nav-icon"><i data-lucide="line-chart"></i></span>
+          <span>Progress</span>
+        </button>
+
+        <div class="nav-section-label">AI</div>
+
+        <button class="nav-link-item" onclick="showSection('coach')" id="nav-coach">
+          <span class="nav-icon"><i data-lucide="bot"></i></span>
+          <span>AI Coach</span>
+        </button>
+
+      </div><!-- /sidebar-nav -->
+
+      <!-- User Profile Box -->
+      <div class="sidebar-user">
+        <div class="sidebar-avatar" id="sidebarAvatar" aria-hidden="true">A</div>
+        <div class="sidebar-user-info">
+          <div class="sidebar-user-name" id="sidebarUserName">Alex Johnson</div>
+          <div class="sidebar-user-email" id="sidebarUserEmail">alex@example.com</div>
+        </div>
+        <button class="sidebar-logout-btn" onclick="logoutUser()" title="Logout" aria-label="Logout">
+          <i data-lucide="log-out" style="width:16px;height:16px;"></i>
+        </button>
+      </div>
+
+    </nav><!-- /sidebar -->
+
+
+    <!-- ── MAIN CONTENT AREA ── -->
+    <div class="main-content">
+
+      <!-- Topbar Header -->
+      <header class="topbar" role="banner">
+        <!-- Mobile Toggle Button -->
+        <button class="sidebar-toggle-btn" onclick="openMobileSidebar()" aria-label="Open menu" aria-expanded="false">
+          <i data-lucide="menu"></i>
+        </button>
+
+        <h1 class="topbar-title" id="topbarTitle" style="font-size:18px;">Dashboard</h1>
+
+        <div class="topbar-right">
+          <!-- Dark/Light Theme Toggle -->
+          <button class="theme-toggle-btn" id="themeToggleBtn" onclick="toggleTheme()" aria-label="Toggle Light/Dark Theme" title="Toggle Light/Dark Mode">
+            <i data-lucide="moon" style="width:14px;height:14px;"></i> Mode
+          </button>
+
+          <!-- Current Date -->
+          <div class="topbar-date" id="topbarDate" aria-label="Current date"></div>
+
+          <!-- Streak Badge -->
+          <div
+            class="topbar-date"
+            id="topbarStreak"
+            aria-label="Current streak"
+            style="color:var(--warning);border-color:rgba(255,184,48,0.25);font-weight:600;display:inline-flex;align-items:center;gap:4px;"
+          ><i data-lucide="flame" style="width:14px;height:14px;"></i> 0 day streak</div>
+        </div>
+      </header>
+
+      <!-- Page Sections Container -->
+      <main class="page-content" id="pageContent">
+
+        <!-- ══════════════════════════════════
+             1. DASHBOARD SECTION
+        ═══════════════════════════════════════ -->
+        <section class="app-section active" id="section-dashboard" aria-labelledby="dashboardHeading">
+
+          <div class="d-flex justify-content-between align-items-center mb-1 flex-wrap gap-2">
+            <div>
+              <h2 id="dashboardHeading" class="section-heading mb-1">Good morning, <span id="greetingName">Friend</span> 👋</h2>
+              <p class="section-subheading mb-0">Here's your live dynamic fitness overview for today.</p>
+            </div>
+            <div class="text-muted-custom" style="font-size:13px;" id="dashboardDateText"></div>
+          </div>
+
+          <!-- 6 Stat Cards Grid -->
+          <div class="row g-3 my-3">
+
+            <!-- Card 1: Daily Progress -->
+            <div class="col-6 col-md-4 col-lg-2">
+              <div class="stat-card text-center">
+                <div class="stat-icon purple mx-auto mb-2" aria-hidden="true"><i data-lucide="trending-up"></i></div>
+                <div class="stat-value" id="dashOverallProgress">0%</div>
+                <div class="stat-label">Daily Progress</div>
+              </div>
+            </div>
+
+            <!-- Card 2: Current Streak -->
+            <div class="col-6 col-md-4 col-lg-2">
+              <div class="stat-card text-center">
+                <div class="stat-icon orange mx-auto mb-2" aria-hidden="true"><i data-lucide="flame"></i></div>
+                <div class="stat-value" id="statStreakDashboard">0</div>
+                <div class="stat-label">Day Streak</div>
+              </div>
+            </div>
+
+            <!-- Card 3: Water Tracker -->
+            <div class="col-6 col-md-4 col-lg-2">
+              <div class="stat-card text-center">
+                <div class="stat-icon green mx-auto mb-2" aria-hidden="true"><i data-lucide="droplet"></i></div>
+                <div class="stat-value" id="statWaterDashboard">0 / 2000</div>
+                <div class="stat-label">Water (ml)</div>
+              </div>
+            </div>
+
+            <!-- Card 4: Workout Tracker -->
+            <div class="col-6 col-md-4 col-lg-2">
+              <div class="stat-card text-center">
+                <div class="stat-icon pink mx-auto mb-2" aria-hidden="true"><i data-lucide="dumbbell"></i></div>
+                <div class="stat-value" id="statWorkoutDashboard">0/0</div>
+                <div class="stat-label">Workout Done</div>
+              </div>
+            </div>
+
+            <!-- Card 5: Meals Tracked -->
+            <div class="col-6 col-md-4 col-lg-2">
+              <div class="stat-card text-center">
+                <div class="stat-icon purple mx-auto mb-2" aria-hidden="true"><i data-lucide="utensils"></i></div>
+                <div class="stat-value" id="statMealsDashboard">0/4</div>
+                <div class="stat-label">Meals Completed</div>
+              </div>
+            </div>
+
+            <!-- Card 6: Habits Tracked -->
+            <div class="col-6 col-md-4 col-lg-2">
+              <div class="stat-card text-center">
+                <div class="stat-icon green mx-auto mb-2" aria-hidden="true"><i data-lucide="check-square"></i></div>
+                <div class="stat-value" id="statHabitsDashboard">0/5</div>
+                <div class="stat-label">Habits Done</div>
+              </div>
+            </div>
+
+          </div><!-- /stat cards row -->
+
+          <!-- Dynamic Summary Cards Grid -->
+          <div class="row g-3 mb-4">
+
+            <!-- Goal & BMI Card -->
+            <div class="col-md-6 col-lg-4">
+              <div class="glass-card h-100">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                  <h3 style="font-size:15px;margin:0;display:inline-flex;align-items:center;gap:6px;"><i data-lucide="target" style="width:16px;height:16px;color:var(--primary-light);"></i> Current Fitness Goal</h3>
+                  <button class="btn-outline-brand" onclick="showSection('goal')" style="font-size:11px;padding:3px 10px;">Change</button>
+                </div>
+                <div class="p-3 rounded-3" style="background:var(--bg-input);border:1px solid var(--border);">
+                  <div class="d-flex align-items-center gap-3">
+                    <span style="font-size:24px;color:var(--primary-light);" id="dashGoalEmoji"><i data-lucide="target"></i></span>
+                    <div>
+                      <h4 style="font-size:16px;margin:0;font-weight:700;" id="dashGoalTitle">General Fitness</h4>
+                      <p style="font-size:12px;color:var(--text-secondary);margin:0;" id="dashGoalDesc">Maintain overall wellness and energy.</p>
+                    </div>
+                  </div>
+                </div>
+
+                <hr style="border-color:var(--border);margin:16px 0;" />
+
+                <div class="d-flex justify-content-between align-items-center">
+                  <div>
+                    <span style="font-size:12px;color:var(--text-muted);">Current BMI:</span>
+                    <strong style="font-size:16px;color:var(--primary-light);margin-left:6px;" id="dashBmiValue">--</strong>
+                  </div>
+                  <span class="bmi-category-badge" id="dashBmiCategory">Not calculated</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Calorie Target Card -->
+            <div class="col-md-6 col-lg-4">
+              <div class="glass-card h-100">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                  <h3 style="font-size:15px;margin:0;display:inline-flex;align-items:center;gap:6px;"><i data-lucide="flame" style="width:16px;height:16px;color:var(--warning);"></i> Daily Calorie Target</h3>
+                  <button class="btn-outline-brand" onclick="showSection('bmi')" style="font-size:11px;padding:3px 10px;">Calculate</button>
+                </div>
+                <div class="text-center py-2">
+                  <div style="font-size:32px;font-weight:800;color:var(--accent);" id="dashCalorieTarget">2,000</div>
+                  <div style="font-size:12px;color:var(--text-secondary);">Estimated Target Calories / Day</div>
+                </div>
+                <div class="mt-3 p-2 rounded-3" style="background:var(--bg-input);font-size:12px;">
+                  <div class="d-flex justify-content-between mb-1">
+                    <span class="text-muted-custom">BMR (Basal Metabolic Rate):</span>
+                    <strong id="dashBmrValue">-- kcal</strong>
+                  </div>
+                  <div class="d-flex justify-content-between">
+                    <span class="text-muted-custom">Goal Adjustment:</span>
+                    <strong id="dashGoalCalAdjustment" style="color:var(--primary-light);">Standard TDEE</strong>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Streak & Check-in Card -->
+            <div class="col-md-12 col-lg-4">
+              <div class="glass-card text-center h-100">
+                <h3 style="font-size:15px;margin-bottom:8px;display:inline-flex;align-items:center;gap:6px;"><i data-lucide="flame" style="width:16px;height:16px;color:var(--warning);"></i> Daily Streak Tracker</h3>
+                <div class="streak-display" style="padding:10px 0;">
+                  <span class="streak-fire" aria-hidden="true" style="color:var(--warning);"><i data-lucide="flame" style="width:36px;height:36px;"></i></span>
+                  <div class="streak-number" id="dashStreakNumber">0</div>
+                  <div class="streak-label">Day Streak</div>
+                </div>
+                <button
+                  class="btn-accent-brand w-100"
+                  id="dashCheckinBtn"
+                  onclick="checkInToday()"
+                  style="border-radius:var(--radius-md);"
+                >
+                  Check In Today ✓
+                </button>
+                <p class="text-muted-custom mt-2 mb-0" style="font-size:12px;">
+                  Best Streak: <strong id="dashLongestStreak" style="color:var(--warning);">0</strong> days
+                </p>
+              </div>
+            </div>
+
+          </div><!-- /summary cards row -->
+
+          <!-- Dynamic Recommendations Row -->
+          <div class="row g-3">
+
+            <!-- Recommended Workout Card -->
+            <div class="col-md-6">
+              <div class="glass-card h-100">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                  <h3 style="font-size:15px;margin:0;display:inline-flex;align-items:center;gap:6px;"><i data-lucide="dumbbell" style="width:16px;height:16px;color:var(--primary-light);"></i> Today's Recommended Workout</h3>
+                  <button class="btn-outline-brand" onclick="showSection('workout')" style="font-size:11px;padding:3px 10px;">View Plan</button>
+                </div>
+                <div id="dashRecommendedWorkout">
+                  <!-- Generated dynamically by JS -->
+                </div>
+              </div>
+            </div>
+
+            <!-- Recommended Diet Plan Card -->
+            <div class="col-md-6">
+              <div class="glass-card h-100">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                  <h3 style="font-size:15px;margin:0;display:inline-flex;align-items:center;gap:6px;"><i data-lucide="utensils" style="width:16px;height:16px;color:var(--accent);"></i> Today's Diet Plan</h3>
+                  <button class="btn-outline-brand" onclick="showSection('diet')" style="font-size:11px;padding:3px 10px;">View Meals</button>
+                </div>
+                <div id="dashRecommendedDiet">
+                  <!-- Generated dynamically by JS -->
+                </div>
+              </div>
+            </div>
+
+          </div><!-- /recommendations row -->
+
+        </section><!-- /section-dashboard -->
+
+
+        <!-- ══════════════════════════════════
+             2. MY GOAL SECTION
+        ═══════════════════════════════════════ -->
+        <section class="app-section" id="section-profile" aria-labelledby="goalHeading">
+
+          <h2 id="goalHeading" class="section-heading" style="display:inline-flex;align-items:center;gap:8px;"><i data-lucide="target" style="color:var(--primary-light);"></i> Interactive Fitness Goal Selection</h2>
+          <p class="section-subheading">Select your primary target to dynamically update workout, diet, and AI Coach advice.</p>
+
+          <div class="row g-3 mb-4" id="goalCardsGrid">
+
+            <!-- Goal 1: Lose Weight -->
+            <div class="col-md-4">
+              <div class="goal-card" onclick="selectGoal('weightLoss')" id="goal-weightLoss" role="button" tabindex="0">
+                <span class="goal-card-emoji"><i data-lucide="scale"></i></span>
+                <div class="goal-card-title">Lose Weight</div>
+                <div class="goal-card-desc">Burn fat, maintain lean muscle, and create a caloric deficit.</div>
+                <div class="goal-check" aria-hidden="true">✓ Selected</div>
+              </div>
+            </div>
+
+            <!-- Goal 2: Build Muscle -->
+            <div class="col-md-4">
+              <div class="goal-card" onclick="selectGoal('muscleGain')" id="goal-muscleGain" role="button" tabindex="0">
+                <span class="goal-card-emoji"><i data-lucide="dumbbell"></i></span>
+                <div class="goal-card-title">Build Muscle</div>
+                <div class="goal-card-desc">Gain strength, hypertrophy, and high-protein surplus nutrition.</div>
+                <div class="goal-check" aria-hidden="true">✓ Selected</div>
+              </div>
+            </div>
+
+            <!-- Goal 3: Improve Fitness -->
+            <div class="col-md-4">
+              <div class="goal-card" onclick="selectGoal('fitness')" id="goal-fitness" role="button" tabindex="0">
+                <span class="goal-card-emoji"><i data-lucide="zap"></i></span>
+                <div class="goal-card-title">Improve Fitness</div>
+                <div class="goal-card-desc">Enhance overall athletic performance, energy, and functional strength.</div>
+                <div class="goal-check" aria-hidden="true">✓ Selected</div>
+              </div>
+            </div>
+
+            <!-- Goal 4: Maintain Weight -->
+            <div class="col-md-6">
+              <div class="goal-card" onclick="selectGoal('maintain')" id="goal-maintain" role="button" tabindex="0">
+                <span class="goal-card-emoji"><i data-lucide="utensils"></i></span>
+                <div class="goal-card-title">Maintain Weight</div>
+                <div class="goal-card-desc">Keep your current body weight while improving stamina and wellness.</div>
+                <div class="goal-check" aria-hidden="true">✓ Selected</div>
+              </div>
+            </div>
+
+            <!-- Goal 5: Improve Endurance -->
+            <div class="col-md-6">
+              <div class="goal-card" onclick="selectGoal('endurance')" id="goal-endurance" role="button" tabindex="0">
+                <span class="goal-card-emoji"><i data-lucide="activity"></i></span>
+                <div class="goal-card-title">Improve Endurance</div>
+                <div class="goal-card-desc">Boost cardiovascular health, stamina, and long-distance energy.</div>
+                <div class="goal-check" aria-hidden="true">✓ Selected</div>
+              </div>
+            </div>
+
+          </div><!-- /goal grid -->
+
+          <!-- Dynamic Details Card -->
+          <div class="glass-card" id="goalDetailsCard">
+            <h3 style="font-size:16px;margin-bottom:8px;" id="goalDetailsTitle">Active Goal Impact</h3>
+            <p class="text-muted-custom mb-3" style="font-size:13px;" id="goalDetailsSub">Selecting a goal automatically updates your recommended workout routines and meal plans.</p>
+
+            <div class="row g-3 text-center">
+              <div class="col-md-4">
+                <div class="p-3 rounded-3" style="background:var(--bg-input);border:1px solid var(--border);">
+                  <div style="font-size:12px;color:var(--text-muted);margin-bottom:4px;">Recommended Workout Focus</div>
+                  <strong style="font-size:14px;color:var(--primary-light);" id="goalWorkoutFocus">Full Body & Fat Loss</strong>
+                </div>
+              </div>
+              <div class="col-md-4">
+                <div class="p-3 rounded-3" style="background:var(--bg-input);border:1px solid var(--border);">
+                  <div style="font-size:12px;color:var(--text-muted);margin-bottom:4px;">Daily Calorie Adjustment</div>
+                  <strong style="font-size:14px;color:var(--accent);" id="goalCalorieFocus">-400 kcal Deficit</strong>
+                </div>
+              </div>
+              <div class="col-md-4">
+                <div class="p-3 rounded-3" style="background:var(--bg-input);border:1px solid var(--border);">
+                  <div style="font-size:12px;color:var(--text-muted);margin-bottom:4px;">Macro Split Focus</div>
+                  <strong style="font-size:14px;color:var(--warning);" id="goalMacroFocus">40% Protein / 30% Carbs / 30% Fat</strong>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </section><!-- /section-goal -->
+        <section class="app-section" id="section-bmi" aria-labelledby="bmiHeading">
+
+          <h2 id="bmiHeading" class="section-heading" style="display:inline-flex;align-items:center;gap:8px;"><i data-lucide="calculator" style="color:var(--primary-light);"></i> BMI &amp; Calorie Calculator</h2>
+          <p class="section-subheading">Calculate your Body Mass Index (BMI) and estimated Total Daily Energy Expenditure (TDEE).</p>
+
+          <div class="row g-4">
+
+            <!-- BMI Calculator -->
+            <div class="col-lg-6">
+              <div class="glass-card h-100">
+                <h3 style="font-size:16px;margin-bottom:16px;display:inline-flex;align-items:center;gap:6px;"><i data-lucide="scale" style="width:16px;height:16px;color:var(--primary-light);"></i> BMI Calculator</h3>
+                <p class="text-muted-custom mb-3" style="font-size:12px;">Enter height and weight to measure body mass index.</p>
+
+                <div class="row g-3 mb-3">
+                  <div class="col-6">
+                    <label class="form-label" for="bmiHeight">Height (cm)</label>
+                    <input type="number" class="form-control" id="bmiHeight" placeholder="175" min="50" max="250" />
+                  </div>
+                  <div class="col-6">
+                    <label class="form-label" for="bmiWeight">Weight (kg)</label>
+                    <input type="number" class="form-control" id="bmiWeight" placeholder="70" min="20" max="300" />
+                  </div>
+                </div>
+
+                <button class="btn-primary-brand mb-4" onclick="calculateBMI()" id="calcBmiBtn">
+                  Calculate BMI
+                </button>
+
+                <!-- BMI Result Box -->
+                <div class="bmi-result-box" id="bmiResultBox">
+                  <p class="text-muted-custom" style="font-size:13px;margin:0;">Enter your values above and click calculate.</p>
+                </div>
+
+                <!-- BMI Scale Needle -->
+                <div class="mt-4">
+                  <div class="bmi-scale-bar" role="img" aria-label="BMI scale from underweight to obese">
+                    <div class="bmi-scale-needle" id="bmiNeedle" style="left:0%;"></div>
+                  </div>
+                  <div class="bmi-scale-labels">
+                    <span>Underweight (&lt;18.5)</span>
+                    <span>Normal (18.5–24.9)</span>
+                    <span>Overweight (25–29.9)</span>
+                    <span>Obese (30+)</span>
+                  </div>
+                </div>
+
+              </div>
+            </div><!-- /BMI col -->
+
+            <!-- Calorie Calculator -->
+            <div class="col-lg-6">
+              <div class="glass-card h-100">
+                <h3 style="font-size:16px;margin-bottom:16px;display:inline-flex;align-items:center;gap:6px;"><i data-lucide="flame" style="width:16px;height:16px;color:var(--warning);"></i> Calorie Calculator</h3>
+                <p class="text-muted-custom mb-3" style="font-size:12px;">
+                  Calculates BMR &amp; TDEE using the <strong>Mifflin–St Jeor</strong> formula.
+                </p>
+
+                <div class="row g-3 mb-3">
+                  <div class="col-6">
+                    <label class="form-label" for="calAge">Age</label>
+                    <input type="number" class="form-control" id="calAge" placeholder="25" min="10" max="100" />
+                  </div>
+
+                  <div class="col-6">
+                    <label class="form-label" for="calGender">Gender</label>
+                    <select class="form-select" id="calGender">
+                      <option value="male">Male</option>
+                      <option value="female">Female</option>
+                    </select>
+                  </div>
+
+                  <div class="col-6">
+                    <label class="form-label" for="calHeight">Height (cm)</label>
+                    <input type="number" class="form-control" id="calHeight" placeholder="175" min="50" max="250" />
+                  </div>
+
+                  <div class="col-6">
+                    <label class="form-label" for="calWeight">Weight (kg)</label>
+                    <input type="number" class="form-control" id="calWeight" placeholder="70" min="20" max="300" />
+                  </div>
+
+                  <div class="col-12">
+                    <label class="form-label" for="calActivity">Activity Level</label>
+                    <select class="form-select" id="calActivity">
+                      <option value="1.2">Sedentary (Little or no exercise)</option>
+                      <option value="1.375">Lightly Active (1–3 days/week)</option>
+                      <option value="1.55" selected>Moderately Active (3–5 days/week)</option>
+                      <option value="1.725">Very Active (6–7 days/week)</option>
+                    </select>
+                  </div>
+                </div>
+
+                <button class="btn-primary-brand mb-4" onclick="calculateCalories()" id="calcCalBtn">
+                  Calculate Estimated Calories
+                </button>
+
+                <!-- Calorie Results -->
+                <div id="calorieResults" style="display:none;">
+                  <div class="row g-2">
+                    <div class="col-4 text-center">
+                      <div class="glass-card-sm">
+                        <div style="font-size:11px;color:var(--text-muted);margin-bottom:4px;">BMR</div>
+                        <div style="font-size:18px;font-weight:800;" id="resultBMR">—</div>
+                        <div style="font-size:10px;color:var(--text-secondary);">kcal/day</div>
+                      </div>
+                    </div>
+                    <div class="col-4 text-center">
+                      <div class="glass-card-sm" style="border-color:rgba(108,99,255,0.3);">
+                        <div style="font-size:11px;color:var(--text-muted);margin-bottom:4px;">TDEE</div>
+                        <div style="font-size:18px;font-weight:800;color:var(--primary-light);" id="resultTDEE">—</div>
+                        <div style="font-size:10px;color:var(--text-secondary);">kcal/day</div>
+                      </div>
+                    </div>
+                    <div class="col-4 text-center">
+                      <div class="glass-card-sm" style="border-color:rgba(0,217,165,0.3);">
+                        <div style="font-size:11px;color:var(--text-muted);margin-bottom:4px;" id="goalCalLabel">Goal Cal</div>
+                        <div style="font-size:18px;font-weight:800;color:var(--accent);" id="resultGoalCal">—</div>
+                        <div style="font-size:10px;color:var(--text-secondary);">kcal/day</div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+              </div>
+            </div><!-- /Calorie col -->
+
+          </div><!-- /row -->
+
+        </section><!-- /section-bmi -->
+
+
+        <!-- ══════════════════════════════════
+             4. WORKOUT SECTION
+        ═══════════════════════════════════════ -->
+        <section class="app-section" id="section-workout" aria-labelledby="workoutHeading">
+
+          <h2 id="workoutHeading" class="section-heading" style="display:inline-flex;align-items:center;gap:8px;"><i data-lucide="dumbbell" style="color:var(--primary-light);"></i> Interactive Workout Plans</h2>
+          <p class="section-subheading">Select a routine and check off completed exercises to track your daily percentage.</p>
+
+          <!-- Workout Goal/Level Selector Tabs -->
+          <div class="d-flex gap-2 flex-wrap mb-4" id="workoutCategoryTabs">
+            <button class="btn-outline-brand active d-inline-flex align-items-center gap-1" onclick="switchWorkoutCategory('weightLoss')" id="wtab-weightLoss"><i data-lucide="scale" style="width:14px;height:14px;"></i> Weight Loss</button>
+            <button class="btn-outline-brand d-inline-flex align-items-center gap-1" onclick="switchWorkoutCategory('muscleGain')" id="wtab-muscleGain"><i data-lucide="dumbbell" style="width:14px;height:14px;"></i> Muscle Building</button>
+            <button class="btn-outline-brand d-inline-flex align-items-center gap-1" onclick="switchWorkoutCategory('fitness')" id="wtab-fitness"><i data-lucide="zap" style="width:14px;height:14px;"></i> General Fitness</button>
+            <button class="btn-outline-brand d-inline-flex align-items-center gap-1" onclick="switchWorkoutCategory('endurance')" id="wtab-endurance"><i data-lucide="activity" style="width:14px;height:14px;"></i> Endurance</button>
+            <button class="btn-outline-brand d-inline-flex align-items-center gap-1" onclick="switchWorkoutCategory('beginner')" id="wtab-beginner"><i data-lucide="sprout" style="width:14px;height:14px;"></i> Beginner</button>
+          </div>
+
+          <!-- Workout Plan Container -->
+          <div class="glass-card mb-4" id="workoutPlanContainer">
+            <!-- Dynamic JS render -->
+          </div>
+
+        </section><!-- /section-workout -->
+
+
+        <!-- ══════════════════════════════════
+             5. DIET SECTION
+        ═══════════════════════════════════════ -->
+        <section class="app-section" id="section-diet" aria-labelledby="dietHeading">
+
+          <h2 id="dietHeading" class="section-heading" style="display:inline-flex;align-items:center;gap:8px;"><i data-lucide="utensils" style="color:var(--accent);"></i> Personalized Diet Plans</h2>
+          <p class="section-subheading">Meal plans based on your fitness goals with interactive completion tracking.</p>
+
+          <!-- Diet Category Selector Tabs -->
+          <div class="d-flex gap-2 flex-wrap mb-4" id="dietCategoryTabs">
+            <button class="btn-outline-brand active d-inline-flex align-items-center gap-1" onclick="switchDietCategory('weightLoss')" id="dtab-weightLoss"><i data-lucide="scale" style="width:14px;height:14px;"></i> Weight Loss</button>
+            <button class="btn-outline-brand d-inline-flex align-items-center gap-1" onclick="switchDietCategory('muscleGain')" id="dtab-muscleGain"><i data-lucide="dumbbell" style="width:14px;height:14px;"></i> Muscle Building</button>
+            <button class="btn-outline-brand d-inline-flex align-items-center gap-1" onclick="switchDietCategory('fitness')" id="dtab-fitness"><i data-lucide="zap" style="width:14px;height:14px;"></i> General Fitness</button>
+            <button class="btn-outline-brand d-inline-flex align-items-center gap-1" onclick="switchDietCategory('maintain')" id="dtab-maintain"><i data-lucide="utensils" style="width:14px;height:14px;"></i> Maintenance</button>
+          </div>
+
+          <!-- Macros Bar -->
+          <div class="glass-card mb-4">
+            <h3 style="font-size:15px;margin-bottom:12px;display:inline-flex;align-items:center;gap:6px;"><i data-lucide="pie-chart" style="width:16px;height:16px;color:var(--primary-light);"></i> Recommended Macro Split</h3>
+            <div class="macro-bar-wrapper">
+              <div class="macro-bar-labels">
+                <span class="macro-label protein">Protein <span id="proteinPct">40%</span></span>
+                <span class="macro-label carbs">Carbs <span id="carbsPct">35%</span></span>
+                <span class="macro-label fat">Fat <span id="fatPct">25%</span></span>
+              </div>
+              <div class="macro-bar">
+                <div class="macro-segment macro-protein" id="proteinBar" style="width:40%;"></div>
+                <div class="macro-segment macro-carbs" id="carbsBar" style="width:35%;"></div>
+                <div class="macro-segment macro-fat" id="fatBar" style="width:25%;"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Meal Plan Container -->
+          <div id="dietPlanContainer">
+            <!-- Rendered by JS -->
+          </div>
+
+        </section><!-- /section-diet -->
+
+
+        <!-- ══════════════════════════════════
+             6. HABITS SECTION
+        ═══════════════════════════════════════ -->
+        <section class="app-section" id="section-tracker" aria-labelledby="habitsHeading">
+
+          <h2 id="habitsHeading" class="section-heading" style="display:inline-flex;align-items:center;gap:8px;"><i data-lucide="check-square" style="color:var(--accent);"></i> Daily Habit Tracker</h2>
+          <p class="section-subheading">Build lasting daily routines with interactive habit tracking.</p>
+
+          <div class="row g-4">
+            <div class="col-lg-8">
+              <div class="glass-card">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                  <h3 style="font-size:16px;margin:0;">Today's Habits Checklist</h3>
+                  <span style="font-size:14px;font-weight:700;color:var(--accent);" id="habitSectionText">0/5</span>
+                </div>
+
+                <div class="progress-bar-custom mb-4">
+                  <div class="progress-fill" id="habitSectionFill" style="width:0%;" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>
+                </div>
+
+                <!-- Habits List -->
+                <div id="habitSectionList">
+                  <!-- Rendered by JS -->
+                </div>
+
+                <div class="mt-4 text-end">
+                  <button class="btn-outline-brand d-inline-flex align-items-center gap-1" onclick="resetHabitsToday()" style="font-size:13px;color:var(--danger);border-color:rgba(255,101,132,0.3);">
+                    <i data-lucide="rotate-ccw" style="width:14px;height:14px;"></i> Reset Today's Habits
+                  </button>
+                </div>
+
+              </div>
+            </div><!-- /col -->
+
+            <div class="col-lg-4">
+              <div class="glass-card text-center h-100">
+                <h3 style="font-size:15px;margin-bottom:20px;">Overall Habit Progress</h3>
+                <div class="progress-ring-wrapper">
+                  <svg class="progress-ring" width="140" height="140" viewBox="0 0 120 120">
+                    <circle class="progress-ring-bg" cx="60" cy="60" r="45" />
+                    <circle class="progress-ring-fill" cx="60" cy="60" r="45" id="habitRingFill" />
+                  </svg>
+                  <div class="progress-ring-center">
+                    <div class="progress-ring-value" id="habitRingValue">0%</div>
+                    <div class="progress-ring-label">Done Today</div>
+                  </div>
+                </div>
+                <p class="text-muted-custom mt-3" style="font-size:12px;">Completing habits daily keeps your momentum and streak strong!</p>
+              </div>
+            </div>
+
+          </div><!-- /row -->
+
+        </section><!-- /section-habits -->
+
+
+        <!-- ══════════════════════════════════
+             7. WATER SECTION
+        ═══════════════════════════════════════ -->
+        <section class="app-section" id="section-water" aria-labelledby="waterHeading">
+
+          <h2 id="waterHeading" class="section-heading" style="display:inline-flex;align-items:center;gap:8px;"><i data-lucide="droplet" style="color:var(--info);"></i> Water Tracker</h2>
+          <p class="section-subheading">Track your fluid intake. Daily Target = <strong>2,000 ml</strong> (8 glasses).</p>
+
+          <div class="row g-4">
+            <div class="col-lg-7">
+              <div class="glass-card text-center">
+                <div class="mb-3">
+                  <div class="my-2" style="color:var(--info);"><i data-lucide="droplets" style="width:48px;height:48px;"></i></div>
+                  <div style="font-size:36px;font-weight:800;color:var(--info);" id="waterAmountText">0 ml</div>
+                  <div style="font-size:13px;color:var(--text-secondary);">Goal: 2,000 ml ( <span id="waterGlassesCount">0</span> / 8 glasses )</div>
+                </div>
+
+                <!-- Water Progress Bar -->
+                <div class="progress-bar-custom my-4" style="height:16px;">
+                  <div class="progress-fill" id="waterSectionFill" style="width:0%;background:linear-gradient(90deg, #4FC3F7, #00D9A5);" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="d-flex justify-content-center gap-3 flex-wrap mb-4">
+                  <button class="btn-primary-brand" onclick="addWater(250)" style="width:auto;padding:10px 24px;">+250 ml (1 Glass)</button>
+                  <button class="btn-accent-brand" onclick="addWater(500)" style="width:auto;padding:10px 24px;">+500 ml (2 Glasses)</button>
+                  <button class="btn-outline-brand" onclick="resetWater()" style="width:auto;padding:10px 20px;">Reset</button>
+                </div>
+
+                <!-- Motivational Tip -->
+                <p style="font-size:13px;color:var(--accent);min-height:20px;" id="waterSectionMotivation"></p>
+
+              </div>
+            </div><!-- /col -->
+
+            <div class="col-lg-5">
+              <div class="glass-card h-100">
+                <h3 style="font-size:15px;margin-bottom:12px;">Interactive Glasses Grid</h3>
+                <p class="text-muted-custom mb-3" style="font-size:12px;">Click a glass directly to fill or unfill it.</p>
+                <div class="water-glasses-grid" id="waterGlassesGrid">
+                  <!-- Rendered by JS -->
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </section><!-- /section-water -->
+
+
+        <!-- ══════════════════════════════════
+             8. PROGRESS SECTION
+        ═══════════════════════════════════════ -->
+        <section class="app-section" id="section-progress" aria-labelledby="progressHeading">
+
+          <h2 id="progressHeading" class="section-heading" style="display:inline-flex;align-items:center;gap:8px;"><i data-lucide="line-chart" style="color:var(--primary-light);"></i> Comprehensive Progress &amp; Analytics</h2>
+          <p class="section-subheading">View all stored metrics and activity logs from your fitness journey.</p>
+
+          <!-- Stat Summary Row -->
+          <div class="row g-3 mb-4">
+            <div class="col-6 col-lg-3">
+              <div class="glass-card-sm text-center">
+                <div style="font-size:11px;color:var(--text-muted);margin-bottom:4px;">Current Fitness Goal</div>
+                <div style="font-size:16px;font-weight:700;color:var(--primary-light);" id="progressGoalName">General Fitness</div>
+              </div>
+            </div>
+            <div class="col-6 col-lg-3">
+              <div class="glass-card-sm text-center">
+                <div style="font-size:11px;color:var(--text-muted);margin-bottom:4px;">Current BMI</div>
+                <div style="font-size:22px;font-weight:800;" id="progressBMI">--</div>
+              </div>
+            </div>
+            <div class="col-6 col-lg-3">
+              <div class="glass-card-sm text-center">
+                <div style="font-size:11px;color:var(--text-muted);margin-bottom:4px;">Calorie Target</div>
+                <div style="font-size:22px;font-weight:800;color:var(--accent);" id="progressTargetCalories">2,000 kcal</div>
+              </div>
+            </div>
+            <div class="col-6 col-lg-3">
+              <div class="glass-card-sm text-center">
+                <div style="font-size:11px;color:var(--text-muted);margin-bottom:4px;">Current / Best Streak</div>
+                <div style="font-size:22px;font-weight:800;color:var(--warning);display:inline-flex;align-items:center;justify-content:center;gap:4px;" id="progressStreakText">0 / 0 <i data-lucide="flame" style="width:18px;height:18px;"></i></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Component Progress Bars -->
+          <div class="glass-card mb-4">
+            <h3 style="font-size:16px;margin-bottom:16px;display:inline-flex;align-items:center;gap:6px;"><i data-lucide="bar-chart-2" style="width:16px;height:16px;color:var(--primary-light);"></i> Today's Progress Breakdown</h3>
+
+            <div class="mb-3">
+              <div class="d-flex justify-content-between text-muted-custom" style="font-size:13px;">
+                <span>Workout Progress</span>
+                <strong id="progWorkoutText" style="color:var(--text-primary);">0%</strong>
+              </div>
+              <div class="progress-bar-custom mt-1">
+                <div class="progress-fill" id="progWorkoutFill" style="width:0%;background:var(--primary);"></div>
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <div class="d-flex justify-content-between text-muted-custom" style="font-size:13px;">
+                <span>Meal Plan Progress</span>
+                <strong id="progMealText" style="color:var(--text-primary);">0%</strong>
+              </div>
+              <div class="progress-bar-custom mt-1">
+                <div class="progress-fill" id="progMealFill" style="width:0%;background:var(--accent);"></div>
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <div class="d-flex justify-content-between text-muted-custom" style="font-size:13px;">
+                <span>Habit Completion</span>
+                <strong id="progHabitText" style="color:var(--text-primary);">0%</strong>
+              </div>
+              <div class="progress-bar-custom mt-1">
+                <div class="progress-fill" id="progHabitFill" style="width:0%;background:var(--warning);"></div>
+              </div>
+            </div>
+
+            <div>
+              <div class="d-flex justify-content-between text-muted-custom" style="font-size:13px;">
+                <span>Water Hydration</span>
+                <strong id="progWaterText" style="color:var(--text-primary);">0%</strong>
+              </div>
+              <div class="progress-bar-custom mt-1">
+                <div class="progress-fill" id="progWaterFill" style="width:0%;background:var(--info);"></div>
+              </div>
+            </div>
+
+          </div><!-- /glass-card -->
+
+        </section><!-- /section-progress -->
+
+
+        <!-- ══════════════════════════════════
+             9. AI COACH SECTION
+        ═══════════════════════════════════════ -->
+        <section class="app-section" id="section-coach" aria-labelledby="coachHeading">
+
+          <h2 id="coachHeading" class="section-heading" style="display:inline-flex;align-items:center;gap:8px;"><i data-lucide="bot" style="color:var(--primary-light);"></i> AI Fitness Coach</h2>
+          <p class="section-subheading">Ask me anything about your goal, workout routines, meals, hydration, or consistency.</p>
+
+          <div class="glass-card" style="max-width:760px;margin:0 auto;">
+
+            <!-- Active Goal Context Badge -->
+            <div class="d-flex align-items-center justify-content-between mb-3 p-2 px-3 rounded-3" style="background:var(--bg-input);border:1px solid var(--border);">
+              <span style="font-size:12px;color:var(--text-muted);">Active Goal Context:</span>
+              <strong style="font-size:13px;color:var(--primary-light);" id="coachGoalBadge">General Fitness</strong>
+            </div>
+
+            <!-- Messages Box -->
+            <div
+              id="inlineChatMessages"
+              aria-label="Chat conversation"
+              aria-live="polite"
+              style="height:380px;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px;background:var(--bg-page);border-radius:var(--radius-md);margin-bottom:16px;border:1px solid var(--border);"
+            >
+              <!-- JS Populated -->
+            </div>
+
+            <!-- Clickable Suggested Questions -->
+            <div class="d-flex gap-2 flex-wrap mb-3" id="chatSuggestions">
+              <button class="btn-outline-brand d-inline-flex align-items-center gap-1" onclick="sendSuggestion('What workout should I do?')" style="font-size:11px;padding:4px 10px;"><i data-lucide="dumbbell" style="width:12px;height:12px;"></i> What workout should I do?</button>
+              <button class="btn-outline-brand d-inline-flex align-items-center gap-1" onclick="sendSuggestion('What should I eat?')" style="font-size:11px;padding:4px 10px;"><i data-lucide="utensils" style="width:12px;height:12px;"></i> What should I eat?</button>
+              <button class="btn-outline-brand d-inline-flex align-items-center gap-1" onclick="sendSuggestion('How much water should I drink?')" style="font-size:11px;padding:4px 10px;"><i data-lucide="droplet" style="width:12px;height:12px;"></i> How much water should I drink?</button>
+              <button class="btn-outline-brand d-inline-flex align-items-center gap-1" onclick="sendSuggestion('How can I stay consistent?')" style="font-size:11px;padding:4px 10px;"><i data-lucide="flame" style="width:12px;height:12px;"></i> How can I stay consistent?</button>
+              <button class="btn-outline-brand d-inline-flex align-items-center gap-1" onclick="sendSuggestion('What is my goal?')" style="font-size:11px;padding:4px 10px;"><i data-lucide="target" style="width:12px;height:12px;"></i> What is my goal?</button>
+              <button class="btn-outline-brand d-inline-flex align-items-center gap-1" onclick="sendSuggestion('I\'m a beginner')" style="font-size:11px;padding:4px 10px;"><i data-lucide="sprout" style="width:12px;height:12px;"></i> I'm a beginner</button>
+              <button class="btn-outline-brand d-inline-flex align-items-center gap-1" onclick="sendSuggestion('Give me motivation')" style="font-size:11px;padding:4px 10px;"><i data-lucide="zap" style="width:12px;height:12px;"></i> Give me motivation</button>
+              <button class="btn-outline-brand d-inline-flex align-items-center gap-1" onclick="sendSuggestion('Help me with my workout')" style="font-size:11px;padding:4px 10px;"><i data-lucide="dumbbell" style="width:12px;height:12px;"></i> Help me with my workout</button>
+            </div>
+
+            <!-- Input Controls -->
+            <div style="display:flex;gap:10px;">
+              <input
+                type="text"
+                class="form-control"
+                id="inlineChatInput"
+                placeholder="Ask your AI Coach anything…"
+                autocomplete="off"
+                onkeydown="if(event.key==='Enter') sendInlineChat()"
+              />
+              <button
+                class="btn-primary-brand d-inline-flex align-items-center gap-1"
+                onclick="sendInlineChat()"
+                style="width:auto;padding:10px 24px;white-space:nowrap;"
+                id="inlineSendBtn"
+              >
+                Send <i data-lucide="send" style="width:14px;height:14px;"></i>
+              </button>
+            </div>
+
+          </div>
+
+        </section><!-- /section-coach -->
+
+      </main><!-- /page-content -->
+
+    </div><!-- /main-content -->
+
+
+    <!-- ── CHATBOT FLOATING BUTTON + WINDOW ── -->
+    <button
+      class="chatbot-toggle d-flex align-items-center justify-content-center"
+      id="chatbotToggleBtn"
+      onclick="toggleChatbot()"
+      aria-label="Open AI Coach chat"
+      aria-expanded="false"
+      title="Chat with your AI Coach"
+    ><i data-lucide="bot" style="width:24px;height:24px;"></i></button>
+
+    <div class="chatbot-window" id="chatbotWindow" role="dialog" aria-modal="true" aria-label="AI Coach chatbot">
+      <div class="chatbot-header">
+        <div class="chatbot-avatar d-flex align-items-center justify-content-center" aria-hidden="true"><i data-lucide="bot" style="width:20px;height:20px;"></i></div>
+        <div class="chatbot-header-info">
+          <h4>AI Fitness Coach</h4>
+          <span>Always Online</span>
+        </div>
+        <div class="chatbot-online-dot" aria-hidden="true" title="Online"></div>
+      </div>
+
+      <div class="chatbot-messages" id="chatbotMessages" aria-live="polite">
+        <!-- Populated by JS -->
+      </div>
+
+      <div class="chatbot-input-area">
+        <input
+          type="text"
+          class="chatbot-input"
+          id="chatbotInput"
+          placeholder="Ask me anything…"
+          autocomplete="off"
+          onkeydown="if(event.key==='Enter') sendChatMessage()"
+          aria-label="Type a message"
+        />
+        <button class="chatbot-send-btn d-flex align-items-center justify-content-center" onclick="sendChatMessage()" aria-label="Send message"><i data-lucide="send" style="width:16px;height:16px;"></i></button>
+      </div>
+    </div>
+
+
+    <!-- ── MOBILE BOTTOM NAVIGATION ── -->
+    <nav class="mobile-bottom-nav" aria-label="Mobile navigation">
+      <button class="mobile-nav-item active" onclick="showSection('dashboard')" id="mobileNav-dashboard">
+        <span class="nav-icon"><i data-lucide="layout-dashboard"></i></span>Home
+      </button>
+      <button class="mobile-nav-item" onclick="showSection('bmi')" id="mobileNav-bmi">
+        <span class="nav-icon"><i data-lucide="calculator"></i></span>BMI
+      </button>
+      <button class="mobile-nav-item" onclick="showSection('tracker')" id="mobileNav-tracker">
+        <span class="nav-icon"><i data-lucide="calendar"></i></span>Track
+      </button>
+      <button class="mobile-nav-item" onclick="showSection('progress')" id="mobileNav-progress">
+        <span class="nav-icon"><i data-lucide="line-chart"></i></span>Progress
+      </button>
+      <button class="mobile-nav-item" onclick="showSection('coach')" id="mobileNav-coach">
+        <span class="nav-icon"><i data-lucide="bot"></i></span>Coach
+      </button>
+    </nav>
+
+  </div><!-- /app-shell -->
+
+
+  <!-- Bootstrap 5 JS Bundle (CDN) -->
+  <script
+    src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+    integrity="sha384-YvpcrYf0tY3lHB60NNkmXc4s9bIOgUxi8T/jzmGlY6czLQrH+LUiHObLmpNt9xk"
+    crossorigin="anonymous"
+  ></script>
+
+  <!-- Our custom script -->
+  <script src="script.js"></script>
+
+</body>
+</html>
